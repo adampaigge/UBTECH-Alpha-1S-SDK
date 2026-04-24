@@ -1,0 +1,9 @@
+# Alpha 1S driver defaults
+alpha1s_driver:
+  ros__parameters:
+    bt_address: ""                 # Set via launch arg or param override
+    bt_transport: "rfcomm"         # "rfcomm" (classic BT) or "ble"
+    publish_rate_hz: 20.0          # Joint state publish rate
+    heartbeat_sec: 5.0             # BT keepalive interval
+    servo_run_time: 50             # Default motion speed (firmware ticks)
+    frame_interval: 50             # Inter-frame delay (firmware ticks)

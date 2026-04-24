@@ -1,0 +1,91 @@
+# ros2_control configuration for Alpha 1S
+#
+# Use with:
+#   ros2 launch alpha1s_ros2 alpha1s_ros2control.launch.py
+#
+# This configures a joint_trajectory_controller for whole-body control
+# and a joint_state_broadcaster for publishing joint states.
+
+controller_manager:
+  ros__parameters:
+    update_rate: 30  # Hz — matches BT throughput and Isaac Lab decimation
+
+    joint_state_broadcaster:
+      type: joint_state_broadcaster/JointStateBroadcaster
+
+    joint_trajectory_controller:
+      type: joint_trajectory_controller/JointTrajectoryController
+
+    # Alternative: direct position forwarding (no trajectory interpolation)
+    forward_position_controller:
+      type: forward_command_controller/ForwardCommandController
+
+joint_state_broadcaster:
+  ros__parameters:
+    joints:
+      - r_shoulder_joint
+      - r_upper_arm_joint
+      - r_lower_arm_joint
+      - r_hip_yaw_joint
+      - r_hip_roll_joint
+      - r_hip_pitch_joint
+      - r_knee_joint
+      - r_ankle_joint
+      - l_hip_yaw_joint
+      - l_hip_roll_joint
+      - l_hip_pitch_joint
+      - l_knee_joint
+      - l_ankle_joint
+      - l_shoulder_joint
+      - l_upper_arm_joint
+      - l_lower_arm_joint
+    interfaces:
+      - position
+
+joint_trajectory_controller:
+  ros__parameters:
+    joints:
+      - r_shoulder_joint
+      - r_upper_arm_joint
+      - r_lower_arm_joint
+      - r_hip_yaw_joint
+      - r_hip_roll_joint
+      - r_hip_pitch_joint
+      - r_knee_joint
+      - r_ankle_joint
+      - l_hip_yaw_joint
+      - l_hip_roll_joint
+      - l_hip_pitch_joint
+      - l_knee_joint
+      - l_ankle_joint
+      - l_shoulder_joint
+      - l_upper_arm_joint
+      - l_lower_arm_joint
+    command_interfaces:
+      - position
+    state_interfaces:
+      - position
+    state_publish_rate: 20.0
+    action_monitor_rate: 10.0
+    allow_partial_joints_goal: true
+
+forward_position_controller:
+  ros__parameters:
+    joints:
+      - r_shoulder_joint
+      - r_upper_arm_joint
+      - r_lower_arm_joint
+      - r_hip_yaw_joint
+      - r_hip_roll_joint
+      - r_hip_pitch_joint
+      - r_knee_joint
+      - r_ankle_joint
+      - l_hip_yaw_joint
+      - l_hip_roll_joint
+      - l_hip_pitch_joint
+      - l_knee_joint
+      - l_ankle_joint
+      - l_shoulder_joint
+      - l_upper_arm_joint
+      - l_lower_arm_joint
+    interface_name: position

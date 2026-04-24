@@ -1,0 +1,29 @@
+{
+    "name": "Alpha 1S Dev",
+    "build": {
+        "dockerfile": "../Dockerfile",
+        "context": ".."
+    },
+    "runArgs": [
+        "--net=host",
+        "--privileged"
+    ],
+    "customizations": {
+        "vscode": {
+            "extensions": [
+                "ms-python.python",
+                "ms-python.vscode-pylance",
+                "ms-iot.vscode-ros",
+                "redhat.vscode-xml",
+                "redhat.vscode-yaml",
+                "charliermarsh.ruff"
+            ],
+            "settings": {
+                "python.defaultInterpreterPath": "/usr/bin/python3",
+                "python.testing.pytestEnabled": true,
+                "python.testing.pytestArgs": ["tests/"]
+            }
+        }
+    },
+    "postCreateCommand": "pip3 install --break-system-packages -e '.[all]' && echo 'source /opt/ros/jazzy/setup.bash' >> ~/.bashrc"
+}

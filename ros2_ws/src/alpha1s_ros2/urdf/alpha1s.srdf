@@ -1,0 +1,134 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!--
+  Alpha 1S — Semantic Robot Description Format (SRDF) for MoveIt 2.
+
+  Defines planning groups, default poses, self-collision disable pairs,
+  and end effectors for whole-body motion planning.
+
+  Generate a full MoveIt config package:
+    ros2 run moveit_setup_assistant moveit_setup_assistant
+  and point it at the URDF + this SRDF.
+-->
+<robot name="alpha1s" xmlns:xacro="http://ros.org/wiki/xacro">
+
+  <!-- ── Planning groups ──────────────────────────────────────── -->
+
+  <group name="right_arm">
+    <joint name="r_shoulder_joint"/>
+    <joint name="r_upper_arm_joint"/>
+    <joint name="r_lower_arm_joint"/>
+  </group>
+
+  <group name="left_arm">
+    <joint name="l_shoulder_joint"/>
+    <joint name="l_upper_arm_joint"/>
+    <joint name="l_lower_arm_joint"/>
+  </group>
+
+  <group name="right_leg">
+    <joint name="r_hip_yaw_joint"/>
+    <joint name="r_hip_roll_joint"/>
+    <joint name="r_hip_pitch_joint"/>
+    <joint name="r_knee_joint"/>
+    <joint name="r_ankle_joint"/>
+  </group>
+
+  <group name="left_leg">
+    <joint name="l_hip_yaw_joint"/>
+    <joint name="l_hip_roll_joint"/>
+    <joint name="l_hip_pitch_joint"/>
+    <joint name="l_knee_joint"/>
+    <joint name="l_ankle_joint"/>
+  </group>
+
+  <group name="both_arms">
+    <group name="right_arm"/>
+    <group name="left_arm"/>
+  </group>
+
+  <group name="both_legs">
+    <group name="right_leg"/>
+    <group name="left_leg"/>
+  </group>
+
+  <group name="whole_body">
+    <group name="both_arms"/>
+    <group name="both_legs"/>
+  </group>
+
+  <!-- ── End effectors ────────────────────────────────────────── -->
+
+  <end_effector name="r_hand" parent_link="r_lower_arm_link" group="right_arm"/>
+  <end_effector name="l_hand" parent_link="l_lower_arm_link" group="left_arm"/>
+  <end_effector name="r_foot" parent_link="r_ankle_link" group="right_leg"/>
+  <end_effector name="l_foot" parent_link="l_ankle_link" group="left_leg"/>
+
+  <!-- ── Named poses ──────────────────────────────────────────── -->
+
+  <!-- Home: all joints at 90° (π/2 rad) — neutral standing -->
+  <group_state name="home" group="whole_body">
+    <joint name="r_shoulder_joint"   value="1.5708"/>
+    <joint name="r_upper_arm_joint"  value="1.5708"/>
+    <joint name="r_lower_arm_joint"  value="1.5708"/>
+    <joint name="r_hip_yaw_joint"    value="1.5708"/>
+    <joint name="r_hip_roll_joint"   value="1.5708"/>
+    <joint name="r_hip_pitch_joint"  value="1.5708"/>
+    <joint name="r_knee_joint"       value="1.5708"/>
+    <joint name="r_ankle_joint"      value="1.5708"/>
+    <joint name="l_hip_yaw_joint"    value="1.5708"/>
+    <joint name="l_hip_roll_joint"   value="1.5708"/>
+    <joint name="l_hip_pitch_joint"  value="1.5708"/>
+    <joint name="l_knee_joint"       value="1.5708"/>
+    <joint name="l_ankle_joint"      value="1.5708"/>
+    <joint name="l_shoulder_joint"   value="1.5708"/>
+    <joint name="l_upper_arm_joint"  value="1.5708"/>
+    <joint name="l_lower_arm_joint"  value="1.5708"/>
+  </group_state>
+
+  <!-- Arms down: shoulders at 0° (arms lowered alongside body) -->
+  <group_state name="arms_down" group="both_arms">
+    <joint name="r_shoulder_joint"   value="0.0"/>
+    <joint name="r_upper_arm_joint"  value="1.5708"/>
+    <joint name="r_lower_arm_joint"  value="1.5708"/>
+    <joint name="l_shoulder_joint"   value="3.1416"/>
+    <joint name="l_upper_arm_joint"  value="1.5708"/>
+    <joint name="l_lower_arm_joint"  value="1.5708"/>
+  </group_state>
+
+  <!-- ── Self-collision disable pairs ─────────────────────────── -->
+  <!-- Adjacent links never collide (they're mechanically connected) -->
+  <disable_collisions link1="base_link" link2="head_link" reason="Fixed joint"/>
+  <disable_collisions link1="base_link" link2="r_shoulder_link" reason="Adjacent"/>
+  <disable_collisions link1="base_link" link2="l_shoulder_link" reason="Adjacent"/>
+  <disable_collisions link1="base_link" link2="r_hip_yaw_link" reason="Adjacent"/>
+  <disable_collisions link1="base_link" link2="l_hip_yaw_link" reason="Adjacent"/>
+
+  <!-- Right arm chain -->
+  <disable_collisions link1="r_shoulder_link" link2="r_upper_arm_link" reason="Adjacent"/>
+  <disable_collisions link1="r_upper_arm_link" link2="r_lower_arm_link" reason="Adjacent"/>
+
+  <!-- Left arm chain -->
+  <disable_collisions link1="l_shoulder_link" link2="l_upper_arm_link" reason="Adjacent"/>
+  <disable_collisions link1="l_upper_arm_link" link2="l_lower_arm_link" reason="Adjacent"/>
+
+  <!-- Right leg chain -->
+  <disable_collisions link1="r_hip_yaw_link" link2="r_hip_roll_link" reason="Adjacent"/>
+  <disable_collisions link1="r_hip_roll_link" link2="r_hip_pitch_link" reason="Adjacent"/>
+  <disable_collisions link1="r_hip_pitch_link" link2="r_knee_link" reason="Adjacent"/>
+  <disable_collisions link1="r_knee_link" link2="r_ankle_link" reason="Adjacent"/>
+
+  <!-- Left leg chain -->
+  <disable_collisions link1="l_hip_yaw_link" link2="l_hip_roll_link" reason="Adjacent"/>
+  <disable_collisions link1="l_hip_roll_link" link2="l_hip_pitch_link" reason="Adjacent"/>
+  <disable_collisions link1="l_hip_pitch_link" link2="l_knee_link" reason="Adjacent"/>
+  <disable_collisions link1="l_knee_link" link2="l_ankle_link" reason="Adjacent"/>
+
+  <!-- Cross-body pairs that can never reach each other -->
+  <disable_collisions link1="r_lower_arm_link" link2="l_lower_arm_link" reason="Never"/>
+  <disable_collisions link1="r_ankle_link" link2="l_ankle_link" reason="Never"/>
+  <disable_collisions link1="head_link" link2="r_hip_yaw_link" reason="Never"/>
+  <disable_collisions link1="head_link" link2="l_hip_yaw_link" reason="Never"/>
+  <disable_collisions link1="head_link" link2="r_shoulder_link" reason="Never"/>
+  <disable_collisions link1="head_link" link2="l_shoulder_link" reason="Never"/>
+
+</robot>

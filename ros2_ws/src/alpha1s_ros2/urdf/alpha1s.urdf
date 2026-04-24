@@ -1,0 +1,347 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!--
+  UBTECH Alpha 1S — Approximate URDF
+  ===================================
+  Height: ~398 mm (0.398 m)
+  Servos: 16 × UBT-12HC  (0–180°, 0.24s/60° @ 6.5V, 8 kg·cm)
+  Weight: ~1.65 kg
+
+  Servo mapping (from protocol + Tradeinn manual):
+    1-3   : right arm  (shoulder, upper arm, lower arm)
+    4-8   : right leg  (hip yaw, hip roll, hip pitch, knee, ankle)
+    9-13  : left leg   (hip yaw, hip roll, hip pitch, knee, ankle)
+    14-16 : left arm   (shoulder, upper arm, lower arm)
+
+  Link dimensions are approximate, measured from product photos and teardown
+  images. Replace <geometry><box> with proper mesh files when available.
+
+  Joint limits: 0–π radians (0–180°), matching the UBT-12HC range.
+  In the URDF convention, 0 rad ≈ servo angle 0°, π rad ≈ 180°.
+  Neutral (home) pose = π/2 rad = 90° on every servo.
+-->
+<robot name="alpha1s" xmlns:xacro="http://ros.org/wiki/xacro">
+
+  <!-- ══════════════════════════════════════════════════════════════
+       MATERIALS
+       ══════════════════════════════════════════════════════════════ -->
+  <material name="white">
+    <color rgba="0.95 0.95 0.95 1.0"/>
+  </material>
+  <material name="dark_grey">
+    <color rgba="0.2 0.2 0.2 1.0"/>
+  </material>
+  <material name="blue_accent">
+    <color rgba="0.2 0.4 0.9 1.0"/>
+  </material>
+
+  <!-- ══════════════════════════════════════════════════════════════
+       TORSO (base link)
+       ══════════════════════════════════════════════════════════════ -->
+  <link name="base_link">
+    <visual>
+      <geometry><box size="0.07 0.05 0.12"/></geometry>
+      <material name="white"/>
+    </visual>
+    <collision>
+      <geometry><box size="0.07 0.05 0.12"/></geometry>
+    </collision>
+    <inertial>
+      <mass value="0.35"/>
+      <inertia ixx="0.0004" ixy="0" ixz="0" iyy="0.0005" iyz="0" izz="0.0002"/>
+    </inertial>
+  </link>
+
+  <!-- Head (fixed) -->
+  <link name="head_link">
+    <visual>
+      <geometry><box size="0.05 0.05 0.05"/></geometry>
+      <material name="dark_grey"/>
+    </visual>
+    <collision>
+      <geometry><box size="0.05 0.05 0.05"/></geometry>
+    </collision>
+    <inertial>
+      <mass value="0.08"/>
+      <inertia ixx="0.00002" ixy="0" ixz="0" iyy="0.00002" iyz="0" izz="0.00002"/>
+    </inertial>
+  </link>
+  <joint name="head_joint" type="fixed">
+    <parent link="base_link"/>
+    <child link="head_link"/>
+    <origin xyz="0 0 0.085" rpy="0 0 0"/>
+  </joint>
+
+  <!-- ══════════════════════════════════════════════════════════════
+       MACRO: single servo link + joint
+       ══════════════════════════════════════════════════════════════ -->
+  <!-- We'll define each explicitly for clarity and Isaac Lab compat -->
+
+  <!-- ══════════════════════════════════════════════════════════════
+       RIGHT ARM  (servo 1, 2, 3)
+       ══════════════════════════════════════════════════════════════ -->
+  <!-- Servo 1: right shoulder -->
+  <link name="r_shoulder_link">
+    <visual>
+      <geometry><box size="0.025 0.025 0.045"/></geometry>
+      <material name="white"/>
+    </visual>
+    <collision><geometry><box size="0.025 0.025 0.045"/></geometry></collision>
+    <inertial>
+      <mass value="0.06"/>
+      <inertia ixx="0.00001" ixy="0" ixz="0" iyy="0.00001" iyz="0" izz="0.000005"/>
+    </inertial>
+  </link>
+  <joint name="r_shoulder_joint" type="revolute">
+    <parent link="base_link"/>
+    <child link="r_shoulder_link"/>
+    <origin xyz="-0.045 0 0.04" rpy="0 0 0"/>
+    <axis xyz="1 0 0"/>
+    <limit lower="0" upper="3.14159" effort="1.0" velocity="4.4"/>
+  </joint>
+
+  <!-- Servo 2: right upper arm -->
+  <link name="r_upper_arm_link">
+    <visual>
+      <geometry><box size="0.022 0.022 0.05"/></geometry>
+      <material name="white"/>
+    </visual>
+    <collision><geometry><box size="0.022 0.022 0.05"/></geometry></collision>
+    <inertial>
+      <mass value="0.05"/>
+      <inertia ixx="0.00001" ixy="0" ixz="0" iyy="0.00001" iyz="0" izz="0.000004"/>
+    </inertial>
+  </link>
+  <joint name="r_upper_arm_joint" type="revolute">
+    <parent link="r_shoulder_link"/>
+    <child link="r_upper_arm_link"/>
+    <origin xyz="0 0 -0.035" rpy="0 0 0"/>
+    <axis xyz="0 1 0"/>
+    <limit lower="0" upper="3.14159" effort="1.0" velocity="4.4"/>
+  </joint>
+
+  <!-- Servo 3: right lower arm -->
+  <link name="r_lower_arm_link">
+    <visual>
+      <geometry><box size="0.02 0.02 0.045"/></geometry>
+      <material name="white"/>
+    </visual>
+    <collision><geometry><box size="0.02 0.02 0.045"/></geometry></collision>
+    <inertial>
+      <mass value="0.04"/>
+      <inertia ixx="0.000008" ixy="0" ixz="0" iyy="0.000008" iyz="0" izz="0.000003"/>
+    </inertial>
+  </link>
+  <joint name="r_lower_arm_joint" type="revolute">
+    <parent link="r_upper_arm_link"/>
+    <child link="r_lower_arm_link"/>
+    <origin xyz="0 0 -0.04" rpy="0 0 0"/>
+    <axis xyz="0 1 0"/>
+    <limit lower="0" upper="3.14159" effort="1.0" velocity="4.4"/>
+  </joint>
+
+  <!-- ══════════════════════════════════════════════════════════════
+       RIGHT LEG  (servo 4, 5, 6, 7, 8)
+       ══════════════════════════════════════════════════════════════ -->
+  <!-- Servo 4: right hip yaw -->
+  <link name="r_hip_yaw_link">
+    <visual>
+      <geometry><box size="0.03 0.03 0.025"/></geometry>
+      <material name="dark_grey"/>
+    </visual>
+    <collision><geometry><box size="0.03 0.03 0.025"/></geometry></collision>
+    <inertial>
+      <mass value="0.05"/>
+      <inertia ixx="0.000006" ixy="0" ixz="0" iyy="0.000006" iyz="0" izz="0.000008"/>
+    </inertial>
+  </link>
+  <joint name="r_hip_yaw_joint" type="revolute">
+    <parent link="base_link"/>
+    <child link="r_hip_yaw_link"/>
+    <origin xyz="-0.025 0 -0.065" rpy="0 0 0"/>
+    <axis xyz="0 0 1"/>
+    <limit lower="0" upper="3.14159" effort="1.0" velocity="4.4"/>
+  </joint>
+
+  <!-- Servo 5: right hip roll -->
+  <link name="r_hip_roll_link">
+    <visual>
+      <geometry><box size="0.028 0.028 0.025"/></geometry>
+      <material name="white"/>
+    </visual>
+    <collision><geometry><box size="0.028 0.028 0.025"/></geometry></collision>
+    <inertial>
+      <mass value="0.05"/>
+      <inertia ixx="0.000005" ixy="0" ixz="0" iyy="0.000005" iyz="0" izz="0.000006"/>
+    </inertial>
+  </link>
+  <joint name="r_hip_roll_joint" type="revolute">
+    <parent link="r_hip_yaw_link"/>
+    <child link="r_hip_roll_link"/>
+    <origin xyz="0 0 -0.02" rpy="0 0 0"/>
+    <axis xyz="1 0 0"/>
+    <limit lower="0" upper="3.14159" effort="1.0" velocity="4.4"/>
+  </joint>
+
+  <!-- Servo 6: right hip pitch -->
+  <link name="r_hip_pitch_link">
+    <visual>
+      <geometry><box size="0.028 0.028 0.025"/></geometry>
+      <material name="white"/>
+    </visual>
+    <collision><geometry><box size="0.028 0.028 0.025"/></geometry></collision>
+    <inertial>
+      <mass value="0.05"/>
+      <inertia ixx="0.000005" ixy="0" ixz="0" iyy="0.000005" iyz="0" izz="0.000006"/>
+    </inertial>
+  </link>
+  <joint name="r_hip_pitch_joint" type="revolute">
+    <parent link="r_hip_roll_link"/>
+    <child link="r_hip_pitch_link"/>
+    <origin xyz="0 0 -0.02" rpy="0 0 0"/>
+    <axis xyz="0 1 0"/>
+    <limit lower="0" upper="3.14159" effort="1.0" velocity="4.4"/>
+  </joint>
+
+  <!-- Servo 7: right knee -->
+  <link name="r_knee_link">
+    <visual>
+      <geometry><box size="0.025 0.025 0.055"/></geometry>
+      <material name="white"/>
+    </visual>
+    <collision><geometry><box size="0.025 0.025 0.055"/></geometry></collision>
+    <inertial>
+      <mass value="0.06"/>
+      <inertia ixx="0.000015" ixy="0" ixz="0" iyy="0.000015" iyz="0" izz="0.000005"/>
+    </inertial>
+  </link>
+  <joint name="r_knee_joint" type="revolute">
+    <parent link="r_hip_pitch_link"/>
+    <child link="r_knee_link"/>
+    <origin xyz="0 0 -0.035" rpy="0 0 0"/>
+    <axis xyz="0 1 0"/>
+    <limit lower="0" upper="3.14159" effort="1.0" velocity="4.4"/>
+  </joint>
+
+  <!-- Servo 8: right ankle -->
+  <link name="r_ankle_link">
+    <visual>
+      <geometry><box size="0.04 0.06 0.015"/></geometry>
+      <material name="dark_grey"/>
+    </visual>
+    <collision><geometry><box size="0.04 0.06 0.015"/></geometry></collision>
+    <inertial>
+      <mass value="0.05"/>
+      <inertia ixx="0.000004" ixy="0" ixz="0" iyy="0.00001" iyz="0" izz="0.000012"/>
+    </inertial>
+  </link>
+  <joint name="r_ankle_joint" type="revolute">
+    <parent link="r_knee_link"/>
+    <child link="r_ankle_link"/>
+    <origin xyz="0 0 -0.045" rpy="0 0 0"/>
+    <axis xyz="0 1 0"/>
+    <limit lower="0" upper="3.14159" effort="1.0" velocity="4.4"/>
+  </joint>
+
+  <!-- ══════════════════════════════════════════════════════════════
+       LEFT LEG  (servo 9, 10, 11, 12, 13)
+       ══════════════════════════════════════════════════════════════ -->
+  <link name="l_hip_yaw_link">
+    <visual><geometry><box size="0.03 0.03 0.025"/></geometry><material name="dark_grey"/></visual>
+    <collision><geometry><box size="0.03 0.03 0.025"/></geometry></collision>
+    <inertial><mass value="0.05"/><inertia ixx="0.000006" ixy="0" ixz="0" iyy="0.000006" iyz="0" izz="0.000008"/></inertial>
+  </link>
+  <joint name="l_hip_yaw_joint" type="revolute">
+    <parent link="base_link"/><child link="l_hip_yaw_link"/>
+    <origin xyz="0.025 0 -0.065" rpy="0 0 0"/>
+    <axis xyz="0 0 1"/>
+    <limit lower="0" upper="3.14159" effort="1.0" velocity="4.4"/>
+  </joint>
+
+  <link name="l_hip_roll_link">
+    <visual><geometry><box size="0.028 0.028 0.025"/></geometry><material name="white"/></visual>
+    <collision><geometry><box size="0.028 0.028 0.025"/></geometry></collision>
+    <inertial><mass value="0.05"/><inertia ixx="0.000005" ixy="0" ixz="0" iyy="0.000005" iyz="0" izz="0.000006"/></inertial>
+  </link>
+  <joint name="l_hip_roll_joint" type="revolute">
+    <parent link="l_hip_yaw_link"/><child link="l_hip_roll_link"/>
+    <origin xyz="0 0 -0.02" rpy="0 0 0"/>
+    <axis xyz="1 0 0"/>
+    <limit lower="0" upper="3.14159" effort="1.0" velocity="4.4"/>
+  </joint>
+
+  <link name="l_hip_pitch_link">
+    <visual><geometry><box size="0.028 0.028 0.025"/></geometry><material name="white"/></visual>
+    <collision><geometry><box size="0.028 0.028 0.025"/></geometry></collision>
+    <inertial><mass value="0.05"/><inertia ixx="0.000005" ixy="0" ixz="0" iyy="0.000005" iyz="0" izz="0.000006"/></inertial>
+  </link>
+  <joint name="l_hip_pitch_joint" type="revolute">
+    <parent link="l_hip_roll_link"/><child link="l_hip_pitch_link"/>
+    <origin xyz="0 0 -0.02" rpy="0 0 0"/>
+    <axis xyz="0 1 0"/>
+    <limit lower="0" upper="3.14159" effort="1.0" velocity="4.4"/>
+  </joint>
+
+  <link name="l_knee_link">
+    <visual><geometry><box size="0.025 0.025 0.055"/></geometry><material name="white"/></visual>
+    <collision><geometry><box size="0.025 0.025 0.055"/></geometry></collision>
+    <inertial><mass value="0.06"/><inertia ixx="0.000015" ixy="0" ixz="0" iyy="0.000015" iyz="0" izz="0.000005"/></inertial>
+  </link>
+  <joint name="l_knee_joint" type="revolute">
+    <parent link="l_hip_pitch_link"/><child link="l_knee_link"/>
+    <origin xyz="0 0 -0.035" rpy="0 0 0"/>
+    <axis xyz="0 1 0"/>
+    <limit lower="0" upper="3.14159" effort="1.0" velocity="4.4"/>
+  </joint>
+
+  <link name="l_ankle_link">
+    <visual><geometry><box size="0.04 0.06 0.015"/></geometry><material name="dark_grey"/></visual>
+    <collision><geometry><box size="0.04 0.06 0.015"/></geometry></collision>
+    <inertial><mass value="0.05"/><inertia ixx="0.000004" ixy="0" ixz="0" iyy="0.00001" iyz="0" izz="0.000012"/></inertial>
+  </link>
+  <joint name="l_ankle_joint" type="revolute">
+    <parent link="l_knee_link"/><child link="l_ankle_link"/>
+    <origin xyz="0 0 -0.045" rpy="0 0 0"/>
+    <axis xyz="0 1 0"/>
+    <limit lower="0" upper="3.14159" effort="1.0" velocity="4.4"/>
+  </joint>
+
+  <!-- ══════════════════════════════════════════════════════════════
+       LEFT ARM  (servo 14, 15, 16)
+       ══════════════════════════════════════════════════════════════ -->
+  <link name="l_shoulder_link">
+    <visual><geometry><box size="0.025 0.025 0.045"/></geometry><material name="white"/></visual>
+    <collision><geometry><box size="0.025 0.025 0.045"/></geometry></collision>
+    <inertial><mass value="0.06"/><inertia ixx="0.00001" ixy="0" ixz="0" iyy="0.00001" iyz="0" izz="0.000005"/></inertial>
+  </link>
+  <joint name="l_shoulder_joint" type="revolute">
+    <parent link="base_link"/><child link="l_shoulder_link"/>
+    <origin xyz="0.045 0 0.04" rpy="0 0 0"/>
+    <axis xyz="1 0 0"/>
+    <limit lower="0" upper="3.14159" effort="1.0" velocity="4.4"/>
+  </joint>
+
+  <link name="l_upper_arm_link">
+    <visual><geometry><box size="0.022 0.022 0.05"/></geometry><material name="white"/></visual>
+    <collision><geometry><box size="0.022 0.022 0.05"/></geometry></collision>
+    <inertial><mass value="0.05"/><inertia ixx="0.00001" ixy="0" ixz="0" iyy="0.00001" iyz="0" izz="0.000004"/></inertial>
+  </link>
+  <joint name="l_upper_arm_joint" type="revolute">
+    <parent link="l_shoulder_link"/><child link="l_upper_arm_link"/>
+    <origin xyz="0 0 -0.035" rpy="0 0 0"/>
+    <axis xyz="0 1 0"/>
+    <limit lower="0" upper="3.14159" effort="1.0" velocity="4.4"/>
+  </joint>
+
+  <link name="l_lower_arm_link">
+    <visual><geometry><box size="0.02 0.02 0.045"/></geometry><material name="white"/></visual>
+    <collision><geometry><box size="0.02 0.02 0.045"/></geometry></collision>
+    <inertial><mass value="0.04"/><inertia ixx="0.000008" ixy="0" ixz="0" iyy="0.000008" iyz="0" izz="0.000003"/></inertial>
+  </link>
+  <joint name="l_lower_arm_joint" type="revolute">
+    <parent link="l_upper_arm_link"/><child link="l_lower_arm_link"/>
+    <origin xyz="0 0 -0.04" rpy="0 0 0"/>
+    <axis xyz="0 1 0"/>
+    <limit lower="0" upper="3.14159" effort="1.0" velocity="4.4"/>
+  </joint>
+
+</robot>
